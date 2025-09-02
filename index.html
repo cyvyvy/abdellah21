@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>توقعات المباريات ثلاثية الأبعاد - نسخة متقدمة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #020c1b, #001f3f);
+    font-family: 'Cairo', sans-serif;
+    color: #00ffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    perspective: 1400px;
+  }
+
+  .container {
+    background: linear-gradient(145deg, #001f3f, #003366);
+    border-radius: 30px;
+    padding: 50px 60px;
+    max-width: 650px;
+    width: 100%;
+    box-shadow:
+      0 0 40px #00ffff,
+      inset 0 0 70px #00ffff;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+    will-change: transform;
+  }
+
+  .container:hover {
+    transform: rotateY(20deg) rotateX(10deg) scale(1.05);
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 45px;
+    font-weight: 900;
+    font-size: 2.8rem;
+    text-shadow: 0 0 25px #00ffff;
+    letter-spacing: 0.12em;
+  }
+
+  form label {
+    display: block;
+    margin-bottom: 14px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-shadow: 0 0 12px #00ffff;
+  }
+
+  form input {
+    width: 100%;
+    padding: 16px 20px;
+    margin-top: 8px;
+    border-radius: 18px;
+    border: none;
+    outline: none;
+    font-size: 1.15rem;
+    background: #002a4d;
+    color: #00ffff;
+    box-shadow: inset 0 0 18px #00ffff;
+    transition: box-shadow 0.5s ease, background 0.5s ease;
+  }
+
+  form input:focus {
+    background: #005080;
+    box-shadow: 0 0 30px #00ffff;
+  }
+
+  form input:invalid {
+    border: 2px solid #ff0044;
+    box-shadow: 0 0 20px #ff0044;
+  }
+
+  button {
+    width: 100%;
+    padding: 18px;
+    margin-top: 32px;
+    background: linear-gradient(45deg, #00ffff, #009999);
+    border: none;
+    border-radius: 25px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #001f27;
+    cursor: pointer;
+    box-shadow: 0 0 40px #00ffff;
+    transition: background 0.6s ease, box-shadow 0.6s ease, transform 0.35s ease;
+  }
+
+  button:hover {
+    background: linear-gradient(45deg, #009999, #00ffff);
+    box-shadow: 0 0 60px #00ffff;
+    transform: scale(1.08);
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .result-box {
+    margin-top: 50px;
+    background: linear-gradient(145deg, #003366, #001f3f);
+    border-radius: 30px;
+    padding: 35px 40px;
+    box-shadow:
+      0 0 50px #00ffff,
+      inset 0 0 80px #00ffff;
+    font-size: 1.35rem;
+    line-height: 1.9;
+    white-space: pre-line;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    min-height: 180px;
+    user-select: text;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .result-box.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .result-box::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background: linear-gradient(60deg, #00ffff, #009999, #00ffff, #009999);
+    background-size: 400% 400%;
+    animation: glow 10s linear infinite;
+    filter: blur(20px);
+    z-index: 0;
+    border-radius: 30px;
+  }
+
+  .result-box > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes glow {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .container {
+      padding: 30px 25px;
+    }
+    h1 {
+      font-size: 2.2rem;
+    }
+    form input {
+      font-size: 1rem;
+      padding: 14px 16px;
+    }
+    button {
+      font-size: 1.3rem;
+      padding: 16px;
+    }
+    .result-box {
+      font-size: 1.15rem;
+      padding: 30px 25px;
+      min-height: 160px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="container" tabindex="0" aria-label="نموذج توقعات المباريات">
+    <h1>⚽ توقعات المباريات ثلاثية الأبعاد</h1>
+    <form id="predictionForm" autocomplete="off" spellcheck="false" novalidate>
+      <label for="team1">اسم الفريق المضيف:</label>
+      <input type="text" id="team1" name="team1" required placeholder="مثال: الأهلي" aria-required="true" aria-describedby="team1Error" />
+      <small id="team1Error" style="color:#ff0044; display:none;">يرجى إدخال اسم الفريق المضيف</small>
+
+      <label for="matches_team1">عدد مباريات الفريق المضيف الأخيرة:</label>
+      <input type="number" id="matches_team1" name="matches_team1" min="1" required placeholder="مثال: 10" aria-required="true" aria-describedby="matches1Error" />
+      <small id="matches1Error" style="color:#ff0044; display:none;">يرجى إدخال عدد صحيح أكبر من 0</small>
+
+      <label for="goals_scored1">عدد الأهداف المسجلة للفريق المضيف:</label>
+      <input type="number" id="goals_scored1" name="goals_scored1" min="0" required placeholder="مثال: 15" aria-required="true" aria-describedby="goalsScored1Error" />
+      <small id="goalsScored1Error" style="color:#ff0044; display:none;">يرجى إدخال عدد صحيح 0 أو أكثر</small>
+
+      <label for="goals_conceded1">عدد الأهداف المستقبلة للفريق المضيف:</label>
+      <input type="number" id="goals_conceded1" name="goals_conceded1" min="0" required placeholder="مثال: 8" aria-required="true" aria-describedby="goalsConceded1Error" />
+      <small id="goalsConceded1Error" style="color:#ff0044; display:none;">يرجى إدخال عدد صحيح 0 أو أكثر</small>
+
+      <label for="team2">اسم الفريق الضيف:</label>
+      <input type="text" id="team2" name="team2" required placeholder="مثال: الزمالك" aria-required="true" aria-describedby="team2Error" />
+      <small id="team2Error" style="color:#ff0044; display:none;">يرجى إدخال اسم الفريق الضيف</small>
+
+      <label for="matches_team2">عدد مباريات الفريق الضيف الأخيرة:</label>
+      <input type="number" id="matches_team2" name="matches_team2" min="1" required placeholder="مثال: 10" aria-required="true" aria-describedby="matches2Error" />
+      <small id="matches2Error" style="color:#ff0044; display:none;">يرجى إدخال عدد صحيح أكبر من 0</small>
+
+      <label for="goals_scored2">عدد الأهداف المسجلة للفريق الضيف:</label>
+      <input type="number" id="goals_scored2" name="goals_scored2" min="0" required placeholder="مثال: 12" aria-required="true" aria-describedby="goalsScored2Error" />
+      <small id="goalsScored2Error" style="color:#ff0044; display:none;">يرجى إدخال عدد صحيح 0 أو أكثر</small>
+
+      <label for="goals_conceded2">عدد الأهداف المستقبلة للفريق الضيف:</label>
+      <input type="number" id="goals_conceded2" name="goals_conceded2" min="0" required placeholder="مثال: 10" aria-required="true" aria-describedby="goalsConceded2Error" />
+      <small id="goalsConceded2Error" style="color:#ff0044; display:none;">يرجى إدخال عدد صحيح 0 أو أكثر</small>
+
+      <label for="likely_score">النتيجة المتوقعة (مثال: 2-1):</label>
+      <input type="text" id="likely_score" name="likely_score" pattern="^\d+-\d+$" required placeholder="مثال: 2-1" aria-required="true" aria-describedby="likelyScoreError" />
+      <small id="likelyScoreError" style="color:#ff0044; display:none;">يرجى إدخال النتيجة بشكل صحيح (مثال: 2-1)</small>
+
+      <button type="submit" aria-label="احسب التوقع">احسب التوقع</button>
+    </form>
+
+    <section id="result" class="result-box" aria-live="polite" role="region" tabindex="0" aria-label="نتيجة التوقع">
+      <p style="opacity:0.5; text-align:center;">النتيجة ستظهر هنا بعد الضغط على "احسب التوقع"</p>
+    </section>
+  </main>
+
+<script>
+  const predictions = {
+    1: "1FT", 2: "XFT", 3: "2FT", 4: "1H", 5: "XH",
+    6: "2H", 7: "M0.5", 8: "P0.5", 9: "M1.5", 10: "P1.5",
+    11: "M2.5", 12: "P2.5", 13: "M3.5", 14: "P3.5", 15: "M4.5",
+    16: "P4.5", 17: "GG", 18: "NG", 19: "DC 1X", 20: "DC 12",
+    21: "DC X2", 22: "0-1 B", 23: "2-3 B", 24: "4+ B", 25: "AH -1.5",
+    26: "AH +1.5", 27: "FST", 28: "LST", 29: "NG1", 30: "NG2",
+    31: "1H M1.5", 32: "2H M1.5", 33: "BOTH H", 34: "G15", 35: "G30",
+    36: "C+8.5", 37: "C-8.5", 38: "1C", 39: "2C", 40: "RC",
+    41: "Y+3.5", 42: "PRO E1", 43: "PRO E2", 44: "X/P", 45: "1/M",
+    46: "2/M", 47: "1/P", 48: "2/P", 49: "PMT", 50: "XMT",
+    51: "MMT", 52: "bb", 53: "AB", 54: "1MT/P.05", 55: "2MT",
+    56: "01/2", 57: "2/1", 58: "+4B", 59: "FST15", 60: "FST30",
+    61: "NoGoal", 62: "OddGoals", 63: "EvenGoals", 64: "WinBothH",
+    65: "ScoreBothH", 66: "AnytimeGoal1"
+  };
+
+  const form = document.getElementById('predictionForm');
+  const resultDiv = document.getElementById('result');
+
+  function toggleError(id, show) {
+    const el = document.getElementById(id);
+    if(el) el.style.display = show ? 'block' : 'none';
+  }
+
+  function validateInputs() {
+    let valid = true;
+
+    ['team1', 'team2'].forEach(id => {
+      const val = form[id].value.trim();
+      toggleError(id + 'Error', val === '');
+      if(val === '') valid = false;
+    });
+
+    [
+      {id:'matches_team1', min:1},
+      {id:'matches_team2', min:1},
+      {id:'goals_scored1', min:0},
+      {id:'goals_scored2', min:0},
+      {id:'goals_conceded1', min:0},
+      {id:'goals_conceded2', min:0}
+    ].forEach(({id,min}) => {
+      const val = Number(form[id].value);
+      toggleError(id + 'Error', isNaN(val) || val < min);
+      if(isNaN(val) || val < min) valid = false;
+    });
+
+    const likelyScoreVal = form['likely_score'].value.trim();
+    const pattern = /^\d+-\d+$/;
+    toggleError('likelyScoreError', !pattern.test(likelyScoreVal));
+    if(!pattern.test(likelyScoreVal)) valid = false;
+
+    return valid;
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    if(!validateInputs()) {
+      resultDiv.textContent = "⚠️ يرجى تصحيح الأخطاء في النموذج قبل الحساب.";
+      resultDiv.style.color = '#ff0044';
+      resultDiv.classList.add('visible');
+      resultDiv.focus();
+      return;
+    }
+
+    const team1 = form.team1.value.trim();
+    const matches_team1 = parseInt(form.matches_team1.value);
+    const goals_scored1 = parseInt(form.goals_scored1.value);
+    const goals_conceded1 = parseInt(form.goals_conceded1.value);
+
+    const team2 = form.team2.value.trim();
+    const matches_team2 = parseInt(form.matches_team2.value);
+    const goals_scored2 = parseInt(form.goals_scored2.value);
+    const goals_conceded2 = parseInt(form.goals_conceded2.value);
+
+    const likely_score = form.likely_score.value.trim();
+
+    let home_exp = 0, away_exp = 0;
+    const scoreParts = likely_score.split('-');
+    if(scoreParts.length === 2) {
+      home_exp = parseInt(scoreParts[0]) || 0;
+      away_exp = parseInt(scoreParts[1]) || 0;
+    }
+
+    const avg_scored1 = goals_scored1 / Math.max(matches_team1, 1);
+    const avg_conceded1 = goals_conceded1 / Math.max(matches_team1, 1);
+
+    const avg_scored2 = goals_scored2 / Math.max(matches_team2, 1);
+    const avg_conceded2 = goals_conceded2 / Math.max(matches_team2, 1);
+
+    const stat_index = (avg_scored1 - avg_conceded2) + (avg_scored2 - avg_conceded1);
+
+    let likely_index = 2;
+    const score_diff = home_exp - away_exp;
+    if(score_diff > 0) likely_index = 1;
+    else if(score_diff < 0) likely_index = 3;
+
+    const final_index = Math.floor((0.5 * stat_index * 10) + (0.5 * likely_index * 10));
+
+    const pred_index = ((final_index % 66) + 66) % 66 + 1;
+    const final_prediction = predictions[pred_index];
+
+    const now = new Date();
+    const timestamp = now.toLocaleString('ar-EG', { hour12: false });
+
+    resultDiv.style.color = '#00ffff';
+    resultDiv.innerHTML = `
+🏟️ <strong>الفريق المضيف:</strong> ${team1}<br>
+🏟️ <strong>الفريق الضيف:</strong> ${team2}<br>
+⚽ <strong>النتيجة المتوقعة:</strong> ${likely_score}<br>
+🔢 <strong>الكود المختار:</strong> ${pred_index}<br>
+🎯 <strong>التوقع النهائي:</strong> ${final_prediction}
